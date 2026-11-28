@@ -10,6 +10,13 @@ import java.awt.*;
 @ConfigGroup(InfernalFCPlugin.CONFIG_GROUP)
 public interface InfernalFCConfig extends Config {
 	@ConfigSection(
+			name = "Privacy",
+			description = "Features that send data to infernal-osrs.com. All are off by default.",
+			position = 0
+	)
+	String privacySection = "Privacy";
+
+	@ConfigSection(
 			name = "Event Codeword",
 			description = "Codeword info for clan event",
 			position = 1
@@ -30,6 +37,18 @@ public interface InfernalFCConfig extends Config {
 			position = 3
 	)
 	String chambersSection = "Chambers CM";
+
+	@ConfigItem(
+			position = 1,
+			keyName = "lookupEnabled",
+			name = "Enable player lookup",
+			description = "WARNING: sends the player name you search for, or right-click, to infernal-osrs.com "
+					+ "(the clan website), along with your IP address. Off by default.",
+			section = privacySection
+	)
+	default boolean lookupEnabled() {
+		return false;
+	}
 
 	@ConfigItem(
 			position = 1,
@@ -102,12 +121,13 @@ public interface InfernalFCConfig extends Config {
 	@ConfigItem(
 			position = 10,
 			keyName = "menuOption",
-			name = "Enable Clan Check",
-			description = "Right click someone to check their clan stats",
+			name = "Right-click Clan Check",
+			description = "Adds a Clan Check entry to right-click menus. Only works when Enable player lookup is on; "
+					+ "using it sends that player's name to infernal-osrs.com.",
 			section = menuSection
 	)
 	default boolean menuOption() {
-		return true;
+		return false;
 	}
 
 	@ConfigItem(

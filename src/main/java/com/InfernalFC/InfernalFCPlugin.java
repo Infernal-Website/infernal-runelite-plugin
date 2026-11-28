@@ -90,7 +90,7 @@ public class InfernalFCPlugin extends Plugin
 		startClanPanel();
 		overlayManager.add(groundMarkerOverlay);
 
-		if (config.menuOption() && client != null)
+		if ((config.menuOption() && config.lookupEnabled()) && client != null)
 		{
 			menuManager.get().addPlayerMenuItem(LOOKUP);
 		}
@@ -115,6 +115,9 @@ public class InfernalFCPlugin extends Plugin
 	private void onConfigChanged(ConfigChanged event) throws IOException {
 		if (event.getGroup().equals(CONFIG_GROUP))
 		{
+			if (event.getKey().equals("lookupEnabled")) {
+				panel.getLookupPanel().refreshNotice();
+			}
 			if (event.getKey().equals("overlay")) {
 				setOverLay();
 			} else if (event.getKey().equals("col1color") || event.getKey().equals("col2color")){
@@ -127,7 +130,7 @@ public class InfernalFCPlugin extends Plugin
 			{
 				menuManager.get().removePlayerMenuItem(LOOKUP);
 
-				if (config.menuOption())
+				if ((config.menuOption() && config.lookupEnabled()))
 				{
 					menuManager.get().addPlayerMenuItem(LOOKUP);
 				}
@@ -200,7 +203,7 @@ public class InfernalFCPlugin extends Plugin
 	@Subscribe
 	public void onMenuEntryAdded(MenuEntryAdded event)
 	{
-		if (!config.menuOption())
+		if (!(config.menuOption() && config.lookupEnabled()))
 		{
 			return;
 		}

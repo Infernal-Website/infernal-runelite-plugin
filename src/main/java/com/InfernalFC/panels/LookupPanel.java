@@ -16,6 +16,7 @@ import java.util.Arrays;
 
 public class LookupPanel extends JPanel {
     private final DataManager dataManager;
+    private final InfernalFCConfig config;
     private final JLabel ssText = new JLabel();
     private final JComboBox combobox = new JComboBox();
     private PlayerData[] playerData = new PlayerData[0];
@@ -26,6 +27,7 @@ public class LookupPanel extends JPanel {
     public LookupPanel(InfernalFCConfig config, DataManager dataManager) {
 
         this.dataManager = dataManager;
+        this.config = config;
 
         //Set the color
         color1 = "#"+Integer.toHexString(config.col1color().getRGB()).substring(2);
@@ -67,9 +69,29 @@ public class LookupPanel extends JPanel {
         this.setPreferredSize(new Dimension(200, 700));
         this.add(combobox);
         this.add(ssText);
+        refreshNotice();
+    }
+
+    private static final String DISABLED_NOTICE = "<html><table width=230><tr><td>"
+            + "<font color='yellow'><b>Player lookup is off</b></font><br><br>"
+            + "Looking someone up sends the name you search for (or right-click) to infernal-osrs.com. "
+            + "Nothing is sent until you turn on \"Enable player lookup\" in the plugin settings."
+            + "</td></tr></table></html>";
+
+    /** Shows the privacy notice when lookup is off, clears it when on. */
+    public void refreshNotice() {
+        if (!config.lookupEnabled()) {
+            SwingUtilities.invokeLater(() -> ssText.setText(DISABLED_NOTICE));
+        } else if (DISABLED_NOTICE.equals(ssText.getText())) {
+            SwingUtilities.invokeLater(() -> ssText.setText(""));
+        }
     }
 
     public void Search(String input) {
+        if (!config.lookupEnabled()) {
+            refreshNotice();
+            return;
+        }
         final String searchString = input.replaceAll(" ", " ");
         Runnable task = () -> {
             playerData  = dataManager.GetPlayerData(searchString);
@@ -86,6 +108,10 @@ public class LookupPanel extends JPanel {
     }
 
     public void SearchExact(String input) {
+        if (!config.lookupEnabled()) {
+            refreshNotice();
+            return;
+        }
         final String searchString = input.replaceAll(" ", " ");
         Runnable task = () -> {
             playerData  = dataManager.GetPlayerData(searchString);
@@ -221,7 +247,7 @@ public class LookupPanel extends JPanel {
             data += "<tr></tr>";
 
             if (playerData.parentAccount == 0) {
-                PlayerData[] alts = dataManager.GetAltData(playerData.getId());
+                PlayerData[] alts = !config.lookupEnabled() ? new PlayerData[0] : dataManager.GetAltData(playerData.getId());
 
                 data += "<tr>";
                 data += "<td><font color='yellow'><b>Alt Section</b></font></td>";
