@@ -5,6 +5,7 @@ import com.InfernalFC.helpers.DataManager;
 import com.InfernalFC.models.PlayerData;
 import com.InfernalFC.models.RankData;
 
+import java.util.concurrent.ScheduledExecutorService;
 import javax.inject.Inject;
 import javax.swing.*;
 import javax.swing.text.JTextComponent;
@@ -23,8 +24,11 @@ public class LookupPanel extends JPanel {
     private String color1;
     private String color2;
 
+    private final ScheduledExecutorService executor;
+
     @Inject
-    public LookupPanel(InfernalFCConfig config, DataManager dataManager) {
+    public LookupPanel(InfernalFCConfig config, DataManager dataManager, ScheduledExecutorService executor){
+        this.executor = executor;
 
         this.dataManager = dataManager;
         this.config = config;
@@ -61,8 +65,7 @@ public class LookupPanel extends JPanel {
                             SetPlayerStats(player);
                         };
 
-                        Thread thread = new Thread(task);
-                        thread.start();
+                        executor.execute(task);
                     }
                 }
         );
@@ -103,8 +106,7 @@ public class LookupPanel extends JPanel {
             combobox.showPopup();
         };
 
-        Thread thread = new Thread(task);
-        thread.start();
+        executor.execute(task);
     }
 
     public void SearchExact(String input) {
@@ -126,8 +128,7 @@ public class LookupPanel extends JPanel {
             SetPlayerStats(player);
         };
 
-        Thread thread = new Thread(task);
-        thread.start();
+        executor.execute(task);
     }
 
     private void SetPlayerStats(PlayerData playerData) {

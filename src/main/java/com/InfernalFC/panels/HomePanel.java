@@ -7,14 +7,14 @@ import com.InfernalFC.models.EventData;
 import com.InfernalFC.models.PointsData;
 import lombok.SneakyThrows;
 import net.runelite.client.ui.ColorScheme;
+import java.util.concurrent.ScheduledExecutorService;
+import net.runelite.client.util.LinkBrowser;
 import javax.inject.Inject;
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.io.IOException;
-import java.net.URI;
-import java.net.URISyntaxException;
 import java.text.DateFormat;
 import java.text.SimpleDateFormat;
 
@@ -26,8 +26,11 @@ public class HomePanel extends JPanel {
     private String color1;
     private String color2;
 
+    private final ScheduledExecutorService executor;
+
     @Inject
-    private HomePanel(InfernalFCConfig config, DataManager dataManager) {
+    private HomePanel(InfernalFCConfig config, DataManager dataManager, ScheduledExecutorService executor){
+        this.executor = executor;
         this.dataManager = dataManager;
 
         //Set the color
@@ -48,8 +51,7 @@ public class HomePanel extends JPanel {
     public void Load() {
         Runnable task = this::SetPointsStats;
 
-        Thread thread = new Thread(task);
-        thread.start();
+        executor.execute(task);
     }
 
     private JButton createLinkButton(String name, String url )
@@ -88,15 +90,7 @@ public class HomePanel extends JPanel {
 
     private void OpenUrl(String url) {
 
-        if (Desktop.isDesktopSupported() && Desktop.getDesktop().isSupported(Desktop.Action.BROWSE)) {
-            try {
-                Desktop.getDesktop().browse(new URI(url));
-            } catch (IOException e) {
-                log.warn("Failed to open URL in browser: {}", url, e);
-            } catch (URISyntaxException e) {
-                log.warn("Invalid URL: {}", url, e);
-            }
-        }
+        LinkBrowser.browse(url);
     }
 
     private void SetPointsStats() {

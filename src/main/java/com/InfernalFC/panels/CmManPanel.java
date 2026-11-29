@@ -9,13 +9,13 @@ import com.InfernalFC.models.CmManData;
 import com.google.inject.Provider;
 import lombok.SneakyThrows;
 import net.runelite.client.ui.ColorScheme;
+import java.util.concurrent.ScheduledExecutorService;
 import javax.inject.Inject;
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.image.BufferedImage;
-import java.lang.reflect.Array;
 
 @Slf4j
 public class CmManPanel extends JPanel {
@@ -31,8 +31,11 @@ public class CmManPanel extends JPanel {
     private int cmMan = 3;
     private CmManData data;
 
+    private final ScheduledExecutorService executor;
+
     @Inject
-    private CmManPanel(InfernalFCConfig config, CmManData data, ResourceManager resourceManager, InventoryManager inventoryManager) {
+    private CmManPanel(InfernalFCConfig config, CmManData data, ResourceManager resourceManager, InventoryManager inventoryManager, ScheduledExecutorService executor){
+        this.executor = executor;
         this.resourceManager = resourceManager;
         this.inventoryManager = inventoryManager;
         this.data = data;
@@ -141,7 +144,7 @@ public class CmManPanel extends JPanel {
 
             itemPanel.removeAll();
             for (String[] row : cmManData) {
-                itemPanel.add(createItemLabel((String) Array.get(row, 0), (String) Array.get(row, 1)));
+                itemPanel.add(createItemLabel(row[0], row[1]));
             }
             itemPanel.updateUI();
             this.updateUI();
@@ -169,8 +172,7 @@ public class CmManPanel extends JPanel {
                 label.setIcon(getLabeledIcon(icon, quantity));
             };
 
-            Thread thread = new Thread(task);
-            thread.start();
+            executor.execute(task);
 
         } catch (Exception e) {
             log.error("Failed to start CM manual update task", e);

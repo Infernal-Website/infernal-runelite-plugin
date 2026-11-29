@@ -2,6 +2,7 @@ package com.InfernalFC;
 
 import java.awt.*;
 import java.awt.event.*;
+import java.util.concurrent.ScheduledExecutorService;
 import javax.inject.Inject;
 import com.InfernalFC.components.combobox.ComboBoxIconEntry;
 import com.InfernalFC.components.combobox.ComboBoxIconListRenderer;
@@ -39,9 +40,12 @@ public class InfernalFCPanel extends PluginPanel
 
     private String tab;
 
+    private final ScheduledExecutorService executor;
+
     @Inject
     private InfernalFCPanel(CmManPanel cmManPanel, CmManRolePanel cmManRolePanel, HomePanel homePanel, DataManager dataManager,
-                            RanksPanel ranksPanel, LookupPanel lookupPanel, TobSpecPanel tobSpecPanel){
+                            RanksPanel ranksPanel, LookupPanel lookupPanel, TobSpecPanel tobSpecPanel, ScheduledExecutorService executor){
+        this.executor = executor;
         this.homePanel = homePanel;
         this.cmManPanel = cmManPanel;
         this.cmManRolePanel = cmManRolePanel;
@@ -99,8 +103,7 @@ public class InfernalFCPanel extends PluginPanel
         dropdown.setSelectedIndex(0);
 
         Runnable task = dataManager::GetRankData;
-        Thread thread = new Thread(task);
-        thread.start();
+        executor.execute(task);
 
     }
 

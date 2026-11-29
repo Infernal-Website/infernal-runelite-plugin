@@ -32,7 +32,6 @@ import org.apache.commons.lang3.ArrayUtils;
 
 import java.awt.image.BufferedImage;
 import java.io.IOException;
-import java.lang.reflect.InvocationTargetException;
 
 @Slf4j
 @PluginDescriptor(
@@ -174,17 +173,7 @@ public class InfernalFCPlugin extends Plugin
 	@Subscribe
 	private void onItemContainerChanged(ItemContainerChanged event) {
 		if (panel.getRanksPanel().isShowing() && event.getContainerId() == InventoryID.INVENTORY.getId()) {
-			try {
-				SwingUtilities.invokeAndWait(() ->
-				{
-					panel.getRanksPanel().updateItems();
-				});
-			} catch (InterruptedException e) {
-				log.warn("Interrupted while updating inventory items", e);
-				Thread.currentThread().interrupt();
-			} catch (InvocationTargetException e) {
-				log.warn("Failed to update inventory items", e);
-			}
+			SwingUtilities.invokeLater(() -> panel.getRanksPanel().updateItems());
 		}
 	}
 

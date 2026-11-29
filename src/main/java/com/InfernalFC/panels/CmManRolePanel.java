@@ -12,6 +12,7 @@ import com.google.inject.Provider;
 import lombok.SneakyThrows;
 import net.runelite.client.ui.ColorScheme;
 
+import java.util.concurrent.ScheduledExecutorService;
 import javax.inject.Inject;
 import javax.swing.*;
 import java.awt.*;
@@ -38,8 +39,11 @@ public class CmManRolePanel extends JPanel {
     private String color2;
     private CmManData data;
 
+    private final ScheduledExecutorService executor;
+
     @Inject
-    private CmManRolePanel(InfernalFCConfig config, CmManData data, ResourceManager resourceManager, InventoryManager inventoryManager) {
+    private CmManRolePanel(InfernalFCConfig config, CmManData data, ResourceManager resourceManager, InventoryManager inventoryManager, ScheduledExecutorService executor){
+        this.executor = executor;
         this.resourceManager = resourceManager;
         this.inventoryManager = inventoryManager;
         this.data = data;
@@ -260,8 +264,7 @@ public class CmManRolePanel extends JPanel {
         try {
             Runnable task = () -> label.setIcon(resourceManager.GetItemImage(name));
 
-            Thread thread = new Thread(task);
-            thread.start();
+            executor.execute(task);
 
         } catch (Exception e) {
             log.error("Failed to start CM role update task", e);

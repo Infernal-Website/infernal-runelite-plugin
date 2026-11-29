@@ -10,7 +10,6 @@ import javax.swing.*;
 import java.awt.*;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
-import java.lang.reflect.Array;
 
 
 public class TobSpecPanel extends JPanel {
@@ -86,10 +85,10 @@ public class TobSpecPanel extends JPanel {
 
                 data += "<tr>";
                 data += "<td><font color='" + color1 + "'>";
-                data += (String) Array.get(row, 0);
+                data += row[0];
                 data += "</font></td>";
                 data += "<td><font color='" + color2 + "'>";
-                data += (String) Array.get(row, 1);
+                data += row[1];
                 data += "</font></td>";
                 data += "</tr>";
             }

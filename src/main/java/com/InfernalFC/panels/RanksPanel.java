@@ -8,6 +8,7 @@ import com.InfernalFC.models.ItemData;
 import com.InfernalFC.models.RankData;
 import lombok.SneakyThrows;
 import net.runelite.client.ui.ColorScheme;
+import java.util.concurrent.ScheduledExecutorService;
 import javax.inject.Inject;
 import javax.swing.*;
 import java.awt.*;
@@ -27,8 +28,11 @@ public class RanksPanel extends JPanel{
     private RankData selectedRank;
     private JLabel rankName = new JLabel("");
 
+    private final ScheduledExecutorService executor;
+
     @Inject
-    private RanksPanel(DataManager dataManager, ResourceManager resourceManager, InventoryManager inventoryManager) {
+    private RanksPanel(DataManager dataManager, ResourceManager resourceManager, InventoryManager inventoryManager, ScheduledExecutorService executor){
+        this.executor = executor;
         this.dataManager = dataManager;
         this.resourceManager = resourceManager;
         this.inventoryManager = inventoryManager;
@@ -148,8 +152,7 @@ public class RanksPanel extends JPanel{
         try {
             Runnable task = () -> label.setIcon(resourceManager.GetItemImage(item.getName()));
 
-            Thread thread = new Thread(task);
-            thread.start();
+            executor.execute(task);
 
         } catch (Exception e) {
             log.error("Failed to start ranks update task", e);
@@ -164,8 +167,7 @@ public class RanksPanel extends JPanel{
         try {
             Runnable task = () -> label.setIcon(resourceManager.GetIconImage(name, 20));
 
-            Thread thread = new Thread(task);
-            thread.start();
+            executor.execute(task);
 
         } catch (Exception e) {
             log.error("Failed to start ranks update task", e);
