@@ -39,11 +39,10 @@ public class HomePanel extends JPanel {
 
 
         this.setPreferredSize(new Dimension(200, 950));
-        buttonPanel.setLayout(new GridLayout(0,3));
+        buttonPanel.setLayout(new GridLayout(0,2));
 
-        buttonPanel.add(createLinkButton("Website", "https://infernal-fc.com/"));
-        buttonPanel.add(createLinkButton("Forum", "http://services.runescape.com/m=forum/c=IKL-JSzhrmo/users.ws?searchname=Infernal+Fc&lookup=view"));
-        buttonPanel.add(createLinkButton("Discord", "https://discord.gg/ABYs3VK"));
+        buttonPanel.add(createLinkButton("Website", "https://www.infernal-osrs.com"));
+        buttonPanel.add(createLinkButton("Discord", "https://discord.gg/infernal"));
         this.add(buttonPanel);
         this.add(ssText);
     }

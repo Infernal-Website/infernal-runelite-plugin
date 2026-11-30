@@ -37,9 +37,8 @@ public class RanksPanel extends JPanel{
         this.resourceManager = resourceManager;
         this.inventoryManager = inventoryManager;
 
-        cmButtonPanel.add(createRankButton("Trial_icon.png", "Trial"), BorderLayout.WEST);
+        cmButtonPanel.add(createRankButton("Trial_icon.png", "Trialist"), BorderLayout.WEST);
         cmButtonPanel.add(createRankButton("Recruit_icon.png", "Recruit"), BorderLayout.WEST);
-        cmButtonPanel.add(createRankButton("Peon_icon.png", "Pawn"), BorderLayout.WEST);
         cmButtonPanel.add(createRankButton("Corporal_icon.png", "Corporal"), BorderLayout.WEST);
         cmButtonPanel.add(createRankButton("Sergeant_icon.png", "Sergeant"), BorderLayout.WEST);
         cmButtonPanel.add(createRankButton("Cadet_icon.png", "Cadet"), BorderLayout.WEST);
@@ -71,7 +70,15 @@ public class RanksPanel extends JPanel{
 
         this.rankName.setText(rankName);
         RankData[] ranks = dataManager.GetRankData();
-        selectedRank = Arrays.stream(ranks).filter(rank -> rankName.equals(rank.getName())).findFirst().orElse(null);
+        selectedRank = findRank(ranks, rankName);
+        if (selectedRank == null || selectedRank.getItems() == null) {
+            log.warn("No rank named {} in the API response ({} ranks loaded)", rankName, ranks.length);
+            selectedRank = null;
+            itemPanel.removeAll();
+            pointsPanel.removeAll();
+            this.updateUI();
+            return;
+        }
 
         int height = (int) Math.ceil((double) selectedRank.items.length / 4) * 50;
         itemPanel.setPreferredSize(new Dimension(200, height));
@@ -121,6 +128,13 @@ public class RanksPanel extends JPanel{
 
         itemPanel.updateUI();
         this.updateUI();
+    }
+
+    static RankData findRank(RankData[] ranks, String rankName) {
+        return Arrays.stream(ranks)
+                .filter(rank -> rankName.equals(rank.getName()))
+                .findFirst()
+                .orElse(null);
     }
 
     public void updateItems() {
