@@ -93,7 +93,7 @@ public class InfernalFCPanel extends PluginPanel
         this.add(dropdown, c);
         c.gridy++;
 
-        homePanel.setSize( new Dimension( 200, 700 ) );
+        
         cmManPanel.setSize( new Dimension( 200, 700 ) );
         lookupPanel.setSize( new Dimension( 200, 700 ) );
         ranksPanel.setSize( new Dimension( 200, 700 ) );
@@ -127,7 +127,7 @@ public class InfernalFCPanel extends PluginPanel
                 break;
             case "ranks":
                 this.add(getRanksPanel());
-                getRanksPanel().rankChange("Trial");
+                getRanksPanel().rankChange("Trialist");
                 break;
             case "Tob":
                 this.add(getTobSpecPanel());
